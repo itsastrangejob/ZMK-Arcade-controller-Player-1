@@ -4,7 +4,7 @@ This is a standalone ZMK user-config project for one nice!nano v2.0 arcade contr
 
 ## Features
 
-- 12 independent, directly wired button inputs (no matrix and no diodes).
+- 12 independent arcade-control inputs plus one dedicated Bluetooth profile/pairing button (no matrix and no diodes).
 - USB HID keyboard support.
 - Bluetooth LE HID keyboard support.
 - Internal GPIO pull-ups; each normally-open button connects its GPIO to GND.
@@ -29,10 +29,17 @@ Use the same physical pin assignment on both Player 1 and Player 2 boards.
 | 10 | Right | D9 | `P1.06` | `RIGHT` |
 | 11 | Start | D14 | `P1.11` | `ENTER` |
 | 12 | Insert Coin | D15 | `P1.13` | `N5` |
+| 13 | Bluetooth Pair | D19 | `P0.02` | Select Bluetooth profile 2 |
 
 **Wiring:** Connect one terminal of each normally-open button to the listed GPIO pin. Connect the other terminal of every button to any GND pin. Do not connect a button to VCC. The firmware enables the internal pull-up resistors.
 
-The pin names above are the Pro Micro-style labels on the nice!nano. The GPIO pins are configured using the nRF52840 port/pin identifiers. The selected pins avoid the NFC pins, battery-sense pin, onboard LED, and external power control.
+The pin names above are the Pro Micro-style labels on the nice!nano. The GPIO pins are configured using the nRF52840 port/pin identifiers. The existing 12 control pins avoid the NFC pins, battery-sense pin, onboard LED, and external power control. The new Bluetooth button uses D19 / P0.02, an exposed GPIO pin not used by the existing controls.
+
+## Bluetooth pairing button
+
+Pressing the dedicated Bluetooth Pair button selects Bluetooth profile 2 (ZMK profile index 1). If that profile has never been paired, the controller becomes discoverable in your computer or phone's Bluetooth settings. Pair it as **Arcade Player 1**.
+
+This uses a separate profile rather than clearing the existing bond. Your current Bluetooth profile 1 pairing is preserved. Once profile 2 is paired, pressing the button again selects that same profile and reconnects to its paired host; it does not erase the bond or force a fresh pairing. To pair another host later, select a different unused Bluetooth profile or deliberately clear the selected profile.
 
 ## Build the UF2
 
@@ -57,7 +64,7 @@ The two projects are independent devices and have different Bluetooth names and 
 
 ## Changing key assignments
 
-Edit `config/nice_nano.keymap`. The 12 `&kp` entries are in the same order as the wiring table. ZMK key names are documented at https://zmk.dev/docs/keymaps/list-of-keycodes.
+Edit `config/nice_nano.keymap`. The first 12 `&kp` entries are in the same order as the wiring table; the 13th entry is the Bluetooth profile-selection button. ZMK key names are documented at https://zmk.dev/docs/keymaps/list-of-keycodes.
 
 ## Important build note
 
